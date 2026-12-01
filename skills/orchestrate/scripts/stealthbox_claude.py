@@ -42,7 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", type=Path, default=default_profile(),
                         help="Local StealthBox profile JSON")
-    parser.add_argument("action", choices=("start", "status", "reply", "finish", "resume"))
+    parser.add_argument("action", choices=("start", "status", "reply", "finish", "resume", "interrupt"))
     parser.add_argument("args", nargs=argparse.REMAINDER, help="Task ID and operation arguments")
     args = parser.parse_args()
     try:
