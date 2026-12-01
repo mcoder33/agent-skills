@@ -64,7 +64,7 @@ def owns_pane(state):
 
 
 def refresh(state):
-    if state["status"] in {"running", "answered", "failed", "closing"} and not owns_pane(state):
+    if state["status"] in {"running", "answered", "failed", "closing", "interrupting", "interrupted"} and not owns_pane(state):
         state["status"] = "lost"
     return state
 
@@ -84,6 +84,7 @@ def digest(text):
 
 def new_turn(state, prompt, request_id, launch_options=None):
     state.pop("error", None)
+    state.pop("interruption", None)
     state.update(turn=str(uuid.uuid4()), prompt=prompt, submitted=False,
                  answer=None, background_tasks=[], session_crons=[], status="running")
     state.setdefault("requests", {})[request_id] = {"prompt_sha256": digest(prompt), "turn": state["turn"]}
@@ -251,7 +252,7 @@ def ready_snapshot(args, path):
         return None
     with locked(path):
         state = refresh(read(path))
-    if state["status"] not in {"answered", "failed"}:
+    if state["status"] not in {"answered", "failed", "interrupted"}:
         return None
     if runtime_status(state) != "idle":
         raise TaskError("Claude is still active; check status before sending input")
@@ -259,7 +260,7 @@ def ready_snapshot(args, path):
 
 
 def expose(state, path):
-    if state["status"] not in {"answered", "failed"}:
+    if state["status"] not in {"answered", "failed", "interrupted"}:
         return state
     try:
         ready = runtime_status(state) == "idle"
@@ -269,12 +270,73 @@ def expose(state, path):
         current = public(refresh(read(path)))
     if current["turn"] != state["turn"]:
         return dict(current, status="settling") if current["status"] == "answered" else current
-    if current["status"] in {"answered", "failed"} and not ready:
+    if current["status"] in {"answered", "failed", "interrupted"} and not ready:
         current["status"] = "settling"
     return current
 
 
+def interrupt_task(args, path):
+    with locked(path):
+        state = refresh(read(path))
+        if (state.get("interruption") or {}).get("turn") == args.turn:
+            return public(state)
+        if state["turn"] != args.turn:
+            raise TaskError("stale turn; read current state before interrupting")
+        if state["status"] not in {"running", "answered", "failed"} or not owns_pane(state):
+            raise TaskError("interrupt needs a live owned Claude task")
+        generation, turn = state["generation"], state["turn"]
+    runtime = runtime_status(state)
+    if runtime not in {"busy", "idle"}:
+        raise TaskError("Claude readiness is unknown or blocked; inspect the session")
+    with locked(path):
+        state = refresh(read(path))
+        if (state["generation"], state["turn"]) != (generation, turn) or not owns_pane(state):
+            raise TaskError("task changed while checking interrupt readiness")
+        if (state.get("interruption") or {}).get("turn") == args.turn:
+            return public(state)
+        require_paste_ready(state["pane_id"])
+        state.update(interruption={"turn": args.turn, "requests": len(state["requests"])},
+                     status="interrupted" if runtime == "idle" else "interrupting")
+        # Record intent first. An ambiguous transport failure must not send Esc twice.
+        save(path, state)
+        if runtime == "busy":
+            tmux("send-keys", "-t", state["pane_id"], "Escape")
+        return public(state)
+
+
+def settle_interruption(path):
+    with locked(path):
+        state = refresh(read(path))
+        if not state.get("interruption") or state["status"] not in {"interrupting", "running", "answered", "failed"}:
+            return
+        # Older live sessions still run immutable hooks from their original helper.
+        # A manual prompt adds a request even when that hook cannot clear this marker.
+        if len(state["requests"]) != state["interruption"]["requests"]:
+            state.pop("interruption")
+            save(path, state)
+            return
+        snapshot = state["generation"], state["turn"], state["interruption"]
+    if runtime_status(state) != "idle":
+        return
+    with locked(path):
+        current = refresh(read(path))
+        if (current["generation"], current["turn"], current.get("interruption")) == snapshot and owns_pane(current):
+            current["status"] = "interrupted"
+            save(path, current)
+
+
 def manage(args, path):
+    if path.exists():
+        try:
+            settle_interruption(path)
+        except TaskError as error:
+            if args.command != "status":
+                raise
+            with locked(path):
+                state = public(refresh(read(path)))
+            return dict(state, status="blocked", readiness_error=str(error))
+    if args.command == "interrupt":
+        return interrupt_task(args, path)
     prompt = prompt_text() if args.command in {"start", "reply", "resume"} else None
     launch_options = {name: getattr(args, name) for name in ("model", "effort")
                       if getattr(args, name, None) is not None}
@@ -307,8 +369,8 @@ def manage(args, path):
         elif args.command in {"reply", "resume"}:
             if not repeated(state, args.request_id, prompt, launch_options):
                 if args.command == "reply":
-                    if state["status"] not in {"answered", "failed"} or not owns_pane(state):
-                        raise TaskError("reply needs an answered or failed task with a live owned pane")
+                    if state["status"] not in {"answered", "failed", "interrupted"} or not owns_pane(state):
+                        raise TaskError("reply needs an answered, failed, or interrupted task with a live owned pane")
                     if ready is None:
                         raise TaskError("task changed before readiness was checked; read its current state")
                     require_paste_ready(state["pane_id"])
@@ -350,7 +412,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path.home() / ".stealthbox/config.json")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("start", "status", "reply", "resume", "finish", "run", "hook"):
+    for name in ("start", "status", "reply", "resume", "finish", "interrupt", "run", "hook"):
         command = commands.add_parser(name)
         command.add_argument("task")
         if name == "start":
@@ -360,7 +422,7 @@ def main():
             command.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"))
         if name in {"reply", "resume"}:
             command.add_argument("--request-id", required=True)
-        if name == "finish":
+        if name in {"finish", "interrupt"}:
             command.add_argument("--turn", required=True)
         if name in {"run", "hook"}:
             command.add_argument("--generation", required=True)
