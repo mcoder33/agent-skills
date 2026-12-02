@@ -1,6 +1,6 @@
 {
   "name": "codex-skills",
-  "description": "Навыки codex-skills для Claude Code: ясное изложение, адаптивный диалог, разбор и проверка планов, глубина реализации и проверок, Go и Grafana.",
+  "description": "Навыки codex-skills для Claude Code: ясное изложение, адаптивный диалог, разбор и проверка планов, глубина реализации и проверок, Go, Grafana и делегирование.",
   "owner": {
     "name": "mcoder33",
     "url": "https://github.com/mcoder33"
@@ -40,6 +40,22 @@
       "repository": "https://github.com/mcoder33/agent-skills",
       "keywords": ["grafana", "dashboards", "observability"],
       "skills": ["./skills/grafana-dashboards"]
+    },
+    {
+      "name": "delegation",
+      "source": "./",
+      "description": "Делегирование и вопросы другим агентам: оркестратор и выбор моделей для подагентов, вопрос отдельному Claude, локальному Kimi Code или Google через Antigravity CLI, статистика подагентов Codex и Claude Code.",
+      "homepage": "https://github.com/mcoder33/agent-skills",
+      "repository": "https://github.com/mcoder33/agent-skills",
+      "keywords": ["delegation", "subagents", "models", "kimi", "antigravity", "telemetry"],
+      "skills": [
+        "./skills/orchestrate",
+        "./skills/model-router",
+        "./skills/claude",
+        "./skills/kimi",
+        "./skills/antigravity",
+        "./skills/delegation-stats"
+      ]
     }
   ]
 }

@@ -52,7 +52,7 @@ fi
 | `dialogue-explore` и `dialogue-validate` | Установите оба каталога: validate ссылается на контракт внутри explore |
 | `nasa` | Собственные справочники входят в каталог; для сохранения карты укажите разрешённое хранилище |
 | `model-router` | Поддержка подагентов, доступные модели, разрешение на делегацию и профили ниже |
-| `delegation-stats` | Локальные журналы Codex, Python и отдельная [настройка статистики](telemetry.md) |
+| `delegation-stats` | Локальные журналы Codex или Claude Code, Python и отдельная [настройка статистики](telemetry.md) |
 | `session-retrospective` | Два dialogue-навыка, журналы, исполнители и независимое ревью; [условия применения](retrospective.md) |
 | Runtime/hooks | Отдельная [установка runtime](skill-runtime.md) и совместимая версия клиента |
 

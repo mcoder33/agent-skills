@@ -1,6 +1,6 @@
 # Agent Skills
 
-17 навыков для работы с Codex. С ними можно задать вопрос Claude, Kimi или Google, проверить план, разработать Go-код, настроить дашборд и сохранить ход обсуждения. Основной язык инструкций — русский.
+17 навыков для работы с Codex и Claude Code. С ними можно задать вопрос Claude, Kimi или Google, проверить план, разработать Go-код, настроить дашборд и сохранить ход обсуждения. Основной язык инструкций — русский.
 
 Навык — каталог с `SKILL.md` и, при необходимости, справочниками и скриптами. Вы выбираете нужные навыки и вызываете их в запросе. Устанавливать весь набор, подключать Obsidian или настраивать подагентов для первого знакомства не нужно.
 
@@ -53,9 +53,10 @@ $kimi Продолжи тот же разбор и предложи индекс
 /plugin install codex-skills --marketplace mcoder33/agent-skills
 /plugin install go-development --marketplace mcoder33/agent-skills
 /plugin install grafana-dashboards --marketplace mcoder33/agent-skills
+/plugin install delegation --marketplace mcoder33/agent-skills
 ```
 
-Вызов: `/codex-skills:clear-communication …` вместо `$clear-communication …`. Состав плагинов, постоянный режим и карта Obsidian — в [руководстве для Claude Code](docs/claude-code.md).
+Вызов: `/codex-skills:clear-communication …` вместо `$clear-communication …`. В Claude Code `/delegation:claude` спрашивает подагента с выбранной моделью, а `orchestrate` и `model-router` распределяют работу между подагентами. Состав плагинов, постоянный режим и карта Obsidian — в [руководстве для Claude Code](docs/claude-code.md).
 
 ## Какой навык выбрать
 
@@ -67,7 +68,7 @@ $kimi Продолжи тот же разбор и предложи индекс
 | Проверить уже предложенный план | [dialogue-validate](skills/dialogue-validate/SKILL.md) | Проверенные основания, слабые места и необходимые проверки |
 | Оценить готовность инженерного решения | [nasa](skills/nasa/SKILL.md) | Связь требований, решений, допущений и доказательств |
 | Делегировать одну задачу по явному вызову | [orchestrate](skills/orchestrate/SKILL.md) | Выбор исполнителя с учётом задачи и доступных квот Claude, Kimi и Antigravity |
-| Задать вопрос напрямую Claude | [claude](skills/claude/SKILL.md) | `$claude <вопрос>` возвращает ответ из StealthBox в этот чат |
+| Задать вопрос напрямую Claude | [claude](skills/claude/SKILL.md) | `$claude <вопрос>` возвращает ответ Claude в этот чат: из Codex — через StealthBox, из Claude Code — от подагента |
 | Задать вопрос локальному Kimi Code | [kimi](skills/kimi/SKILL.md) | `$kimi <вопрос>` возвращает ответ текущего провайдера и сохраняет диалог для уточнений |
 | Спросить Google через Antigravity CLI | [antigravity](skills/antigravity/SKILL.md) | «Спроси гугл» или `$antigravity <вопрос>` возвращает ответ в текущий чат |
 | Ограничить сложность реализации | [effort](skills/effort/SKILL.md) | Простое законченное решение на уровне low, medium или high |
@@ -76,8 +77,8 @@ $kimi Продолжи тот же разбор и предложи индекс
 | Держать дисциплину изменения кода | [ub-mode](skills/ub-mode/SKILL.md) | Изменение с тестом первым, проверки сложности, дублей и мутаций с учётом масштаба и риска; обязателен для go-development |
 | Создать или улучшить дашборд Grafana | [grafana-dashboards](skills/grafana-dashboards/SKILL.md) | Обоснованные метрики, запросы, фильтры и проверка отображения |
 | Распределить работу между моделями | [model-router](skills/model-router/SKILL.md) | Выбранный исполнитель с ограниченным контрактом |
-| Посмотреть статистику делегирования | [delegation-stats](skills/delegation-stats/SKILL.md) | Локальный Markdown-отчёт по событиям Codex |
-| Улучшать инструкции по завершённым сессиям | [session-retrospective](skills/session-retrospective/SKILL.md) | Проверенная небольшая правка двух dialogue-навыков либо обоснованный отказ от изменения |
+| Посмотреть статистику делегирования | [delegation-stats](skills/delegation-stats/SKILL.md) | Локальный Markdown-отчёт по событиям Codex или Claude Code |
+| Улучшать инструкции по завершённым сессиям | [session-retrospective](skills/session-retrospective/SKILL.md) | Проверенная небольшая правка двух dialogue-навыков либо обоснованный отказ от изменения; только Codex |
 
 Каталог описывает файлы этой ветки. Для воспроизводимой установки выбирайте [тег релиза](https://github.com/mcoder33/agent-skills/releases) и читайте документацию на этом теге.
 
