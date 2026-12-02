@@ -11,10 +11,11 @@
 | `codex-skills` | clear-communication, adaptive-dialogue, dialogue-explore, dialogue-validate, nasa, effort, checks | `/codex-skills:<навык>` |
 | `go-development` | go-development, ub-mode | `/go-development:go-development`, `/go-development:ub-mode` |
 | `grafana-dashboards` | grafana-dashboards | `/grafana-dashboards:grafana-dashboards` |
+| `delegation` | orchestrate, model-router, claude, kimi, delegation-stats | `/delegation:<навык>` |
 
 Плагины независимы: ставьте только нужные. Если такой же навык уже приходит из другого плагина, второй экземпляр не ставьте — иначе при автоматическом выборе Claude увидит два навыка с одинаковым описанием.
 
-Не входят в плагины навыки, которые опираются на механику Codex: `model-router` и `orchestrate` (модели `gpt-*`, TOML-профили подагентов), `delegation-stats` и `session-retrospective` (журналы сессий Codex). В Claude Code для делегирования используются собственные подагенты.
+В плагины не входит только `session-retrospective`. Он сам правит установленные копии dialogue-навыков в каталоге навыков Codex, а в Claude Code эти навыки приходят из плагина и перезаписываются при каждом обновлении. Улучшения для Claude Code вносите в репозиторий обычным PR.
 
 ## Установка
 
@@ -38,6 +39,7 @@ claude plugin marketplace add mcoder33/agent-skills
 claude plugin install codex-skills@codex-skills
 claude plugin install go-development@codex-skills       # по необходимости
 claude plugin install grafana-dashboards@codex-skills   # по необходимости
+claude plugin install delegation@codex-skills           # по необходимости
 ```
 
 Проверьте состав: `claude plugin details codex-skills` должен показать `Skills (7)`. Затем откройте новый сеанс и отправьте, например:
@@ -63,6 +65,15 @@ claude plugin install codex-skills@codex-skills
 ## Синтаксис вызова
 
 В примерах навыков используется синтаксис Codex `$навык`. В Claude Code ему соответствует `/плагин:навык` с аргументами в той же строке: `$effort low` → `/codex-skills:effort low`. Два навыка в одном запросе вызываются по очереди или словами: «effort low, checks high».
+
+## Делегирование в Claude Code
+
+Плагин `delegation` переносит навыки делегирования на механику Claude Code:
+
+- **Исполнители — подагенты Claude Code.** `orchestrate` и `model-router` запускают их инструментом Agent с параметрами `model` и `effort` вместо TOML-профилей и моделей `gpt-*`; соответствие моделей — в [таблице model-router](../skills/model-router/SKILL.md). `orchestrate` включается только командой `/delegation:orchestrate`, а `model-router` в Claude Code работает только при явной просьбе делегировать.
+- **`/delegation:claude`** задаёт вопрос отдельному подагенту с выбранными моделью и effort. StealthBox для этого не нужен.
+- **`/delegation:kimi`** запускает клиент Kimi на компьютере, где установлен Kimi Code. Если Claude Code работает на другой машине, укажите в своём `CLAUDE.md`, где лежит копия навыка на компьютере с Kimi и каким инструментом её запускать.
+- **`delegation-stats`** строит по журналам Claude Code отдельный дашборд `Телеметрия/Делегирование Claude/Дашборд.md`. Правила подсчёта — в [навыке](../skills/delegation-stats/SKILL.md) и [описании телеметрии](telemetry.md).
 
 ## Постоянный режим и карта Obsidian
 
