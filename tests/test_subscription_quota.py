@@ -59,13 +59,39 @@ Tools: 50% used
         with self.assertRaisesRegex(quota.QuotaUnavailable, "default model"):
             quota.kimi_windows(request)
 
+    def test_antigravity_reads_remaining_fraction_for_each_model_group(self):
+        groups = [
+            {"name": "Group A", "buckets": [{"id": "weekly", "remaining_fraction": 0.125,
+                                              "reset_time": "2026-01-08T00:00:00Z"}]},
+            {"name": "Group B", "buckets": [{"id": "weekly", "remaining_fraction": 0}]},
+        ]
+        report = {"status": "SUCCESS", "command": {"data": {"groups": groups}}}
+        with patch.object(subprocess, "run") as run:
+            run.return_value.stdout = json.dumps(report)
+            self.assertEqual(quota.antigravity_usage(), [
+                {"window": "Group A:weekly", "remaining_pct": 12.5, "reset": "2026-01-08T00:00:00Z"},
+                {"window": "Group B:weekly", "remaining_pct": 0, "reset": None},
+            ])
+            self.assertEqual(run.call_args.args[0], ["agy", "usage", "--json"])
+
+    def test_antigravity_unusable_quota_is_unknown(self):
+        for status, buckets in (("ERROR", [{"id": "week", "remaining_fraction": 1}]),
+                                ("SUCCESS", []), ("SUCCESS", [{"id": "week", "remaining_fraction": 14}]),
+                                ("SUCCESS", [{"id": "week"}])):
+            with self.subTest(status=status, buckets=buckets), patch.object(subprocess, "run") as run:
+                group = {"name": "Group", "buckets": buckets}
+                run.return_value.stdout = json.dumps({"status": status, "command": {"data": {"groups": [group]}}})
+                self.assertEqual(quota.probe(quota.antigravity_usage)["status"], "unknown")
+
     def test_failed_probe_preserves_other_provider_and_hides_raw_error(self):
         with patch.object(quota, "claude_usage", side_effect=subprocess.TimeoutExpired(
                 ["command", "private-arg"], 1)), patch.object(
                 quota, "kimi_usage", return_value=[{"window": "5h", "remaining_pct": 55}]):
-            result = json.dumps(quota.read_quotas(None, None))
+            with patch.object(quota, "antigravity_usage", side_effect=FileNotFoundError):
+                result = json.dumps(quota.read_quotas(None, None))
         self.assertNotIn("private-arg", result)
         data = json.loads(result)
+        self.assertEqual(data["antigravity"]["status"], "unknown")
         self.assertEqual(data["claude"]["status"], "unknown")
         self.assertEqual(data["kimi"]["windows"][0]["remaining_pct"], 55)
 
