@@ -11,7 +11,7 @@
 | `codex-skills` | clear-communication, adaptive-dialogue, dialogue-explore, dialogue-validate, nasa, effort, checks | `/codex-skills:<навык>` |
 | `go-development` | go-development, ub-mode | `/go-development:go-development`, `/go-development:ub-mode` |
 | `grafana-dashboards` | grafana-dashboards | `/grafana-dashboards:grafana-dashboards` |
-| `delegation` | orchestrate, model-router, claude, kimi, delegation-stats | `/delegation:<навык>` |
+| `delegation` | orchestrate, model-router, claude, kimi, antigravity, delegation-stats | `/delegation:<навык>` |
 
 Плагины независимы: ставьте только нужные. Если такой же навык уже приходит из другого плагина, второй экземпляр не ставьте — иначе при автоматическом выборе Claude увидит два навыка с одинаковым описанием.
 
@@ -72,7 +72,7 @@ claude plugin install codex-skills@codex-skills
 
 - **Исполнители — подагенты Claude Code.** `orchestrate` и `model-router` запускают их инструментом Agent с параметрами `model` и `effort` вместо TOML-профилей и моделей `gpt-*`; соответствие моделей — в [таблице model-router](../skills/model-router/SKILL.md). `orchestrate` включается только командой `/delegation:orchestrate`, а `model-router` в Claude Code работает только при явной просьбе делегировать.
 - **`/delegation:claude`** задаёт вопрос отдельному подагенту с выбранными моделью и effort. StealthBox для этого не нужен.
-- **`/delegation:kimi`** запускает клиент Kimi на компьютере, где установлен Kimi Code. Если Claude Code работает на другой машине, укажите в своём `CLAUDE.md`, где лежит копия навыка на компьютере с Kimi и каким инструментом её запускать.
+- **`/delegation:kimi`** и **`/delegation:antigravity`** запускают клиент на компьютере, где установлены Kimi Code или Antigravity CLI (`agy`). Если Claude Code работает на другой машине, укажите в своём `CLAUDE.md`, каким инструментом выполнять там команды и где лежит копия навыка kimi.
 - **`delegation-stats`** строит по журналам Claude Code отдельный дашборд `Телеметрия/Делегирование Claude/Дашборд.md`. Правила подсчёта — в [навыке](../skills/delegation-stats/SKILL.md) и [описании телеметрии](telemetry.md).
 
 ## Постоянный режим и карта Obsidian

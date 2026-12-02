@@ -44,15 +44,16 @@
     {
       "name": "delegation",
       "source": "./",
-      "description": "Делегирование и вопросы другим агентам: оркестратор и выбор моделей для подагентов, вопрос отдельному Claude или локальному Kimi Code, статистика подагентов Codex и Claude Code.",
+      "description": "Делегирование и вопросы другим агентам: оркестратор и выбор моделей для подагентов, вопрос отдельному Claude, локальному Kimi Code или Google через Antigravity CLI, статистика подагентов Codex и Claude Code.",
       "homepage": "https://github.com/mcoder33/agent-skills",
       "repository": "https://github.com/mcoder33/agent-skills",
-      "keywords": ["delegation", "subagents", "models", "kimi", "telemetry"],
+      "keywords": ["delegation", "subagents", "models", "kimi", "antigravity", "telemetry"],
       "skills": [
         "./skills/orchestrate",
         "./skills/model-router",
         "./skills/claude",
         "./skills/kimi",
+        "./skills/antigravity",
         "./skills/delegation-stats"
       ]
     }
