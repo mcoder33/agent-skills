@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read Claude and Kimi Code subscription quotas for an orchestration decision."""
+"""Read external agents' subscription quotas for an orchestration decision."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -129,9 +129,28 @@ def kimi_usage(directory):
                     server.wait()
 
 
-def probe(read, argument):
+def antigravity_usage():
+    result = subprocess.run(["agy", "usage", "--json"], stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, check=True, timeout=30)
+    report = json.loads(result.stdout)
+    if report["status"] != "SUCCESS":
+        raise QuotaUnavailable("Antigravity did not return subscription usage")
+    windows = []
+    for group in report["command"]["data"]["groups"]:
+        for bucket in group["buckets"]:
+            fraction = bucket["remaining_fraction"]
+            if type(fraction) not in (int, float) or not 0 <= fraction <= 1:
+                raise QuotaUnavailable("invalid Antigravity remaining fraction")
+            windows.append({"window": f"{group['name']}:{bucket['id']}",
+                            "remaining_pct": round(100 * fraction, 4), "reset": bucket.get("reset_time")})
+    if not windows:
+        raise QuotaUnavailable("Antigravity reported no plan windows")
+    return windows
+
+
+def probe(read, *args):
     try:
-        windows = read(argument)
+        windows = read(*args)
     except QuotaUnavailable as error:
         return {"status": "unknown", "reason": str(error)}
     except FileNotFoundError:
@@ -143,10 +162,11 @@ def probe(read, argument):
 
 
 def read_quotas(profile, directory):
-    with ThreadPoolExecutor(max_workers=2) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         claude = executor.submit(probe, claude_usage, profile)
         kimi = executor.submit(probe, kimi_usage, directory)
-        return {"claude": claude.result(), "kimi": kimi.result()}
+        antigravity = executor.submit(probe, antigravity_usage)
+        return {"claude": claude.result(), "kimi": kimi.result(), "antigravity": antigravity.result()}
 
 
 def main():

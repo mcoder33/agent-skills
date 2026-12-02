@@ -1,0 +1,4 @@
+interface:
+  display_name: "Спросить Google"
+  short_description: "Прямой вопрос Google через Antigravity CLI"
+  default_prompt: "$antigravity Объясни, когда пригодится git worktree."
