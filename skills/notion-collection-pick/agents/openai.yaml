@@ -1,0 +1,4 @@
+interface:
+  display_name: "Подобрать по отзывам"
+  short_description: "Найти кино, игру или книгу по моим впечатлениям"
+  default_prompt: "$notion-collection-pick Подбери три произведения по моим отзывам в Notion."
