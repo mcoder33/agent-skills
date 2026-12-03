@@ -1,6 +1,6 @@
 # Установка и обновление
 
-[К обзору](../README.md) · [Примеры использования](usage.md)
+[К обзору](../README.md) · [Примеры использования](usage.md) · [Antigravity](antigravity.md) · [Claude Code](claude-code.md)
 
 Начните с одного навыка. Профили моделей, Obsidian и hooks подключаются отдельно и не нужны для `adaptive-dialogue`, `clear-communication`, `go-development` или работы с доступным Grafana JSON.
 
