@@ -48,6 +48,7 @@ fi
 | `antigravity` | Установите каталог `skills/antigravity`. Для прямого вызова нужен `agy` с настроенным входом. Для выбора по квоте нужны также `orchestrate` и `agy usage --json`. |
 | `kimi` | Установите каталог `skills/kimi`. В том же окружении должны быть доступны Python 3 и команда `kimi acp` с рабочим профилем Kimi Code. [Пример вызова](../skills/kimi/SKILL.md). |
 | `go-development`, `ub-mode` | Оба каталога: go-development вызывает ub-mode. Для метрик ub-mode — [утилиты crapper, dryer и mutator](#утилиты-ub-mode) |
+| `notion-collection-setup`, `notion-collection-add`, `notion-collection-pick` | Скопируйте соответствующие каталоги из `skills/`. Нужен подключённый Notion с доступом к личным коллекциям. Для добавления и установки нужен доступ на запись, для настройки действий кнопок — редактор кнопок в коннекторе или приложении Notion. Внешний поиск используется для проверки новых произведений. |
 | `grafana-dashboards` | JSON или доступ к Grafana и данным; UI/renderer для визуальной проверки |
 | `dialogue-explore` и `dialogue-validate` | Установите оба каталога: validate ссылается на контракт внутри explore |
 | `nasa` | Собственные справочники входят в каталог; для сохранения карты укажите разрешённое хранилище |

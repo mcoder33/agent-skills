@@ -1,0 +1,4 @@
+interface:
+  display_name: "Добавить в коллекцию"
+  short_description: "Внести книги, кино или игры в очереди Notion"
+  default_prompt: "$notion-collection-add Добавь в мою коллекцию произведения из этого списка."
