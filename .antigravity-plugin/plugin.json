@@ -1,6 +1,6 @@
 {
   "name": "agent-skills",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Навыки для инженерного разбора задач, обсуждения планов, памяти в Obsidian, разработки на Go, дашбордов Grafana и делегирования.",
   "author": {
     "name": "mcoder33",
