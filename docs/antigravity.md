@@ -8,6 +8,8 @@
 - конвертирует четыре резервных профиля `agents/routed-*.toml` в нативные субагенты Antigravity (`agents/routed-*.md` с YAML-списком `tools` и поддерживаемыми моделями `flash` / `inherit` / `pro`);
 - создаёт единый файл правил `rules/AGENTS.md` с отображением инструментов Codex/Claude Code в Antigravity (`invoke_subagent`, `run_command`, `edit_file`, `read_file`, `write_file`, `ask_question`) и опциональным путём `DIALOGUE_VAULT`.
 
+Для личных коллекций Notion используйте отдельный плагин [Collection Skills](https://github.com/mcoder33/collection-skills).
+
 ## Установка
 
 Из корня клона `agent-skills`:

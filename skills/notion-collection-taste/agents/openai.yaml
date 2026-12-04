@@ -1,4 +1,0 @@
-interface:
-  display_name: "Познакомься с моим вкусом"
-  short_description: "Собрать вкусы для личных коллекций в Notion"
-  default_prompt: "$notion-collection-taste Познакомься с моим вкусом в играх для Switch."

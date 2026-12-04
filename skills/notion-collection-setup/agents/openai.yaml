@@ -1,4 +1,0 @@
-interface:
-  display_name: "Создать мои коллекции"
-  short_description: "Развернуть в Notion каталоги, отзывы и кнопки"
-  default_prompt: "$notion-collection-setup Разверни мои коллекции кино, игр для Switch и книг в Notion."
