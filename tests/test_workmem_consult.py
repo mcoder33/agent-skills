@@ -21,6 +21,7 @@ if os.environ.get('FAIL_CODEX'):
     sys.exit('authentication failed')
 print(json.dumps({'type': 'thread.started', 'thread_id': 'codex-session'}))
 print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'Codex progress'}}))
+print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'More progress'}}))
 print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message',
                                                    'text': '' if os.environ.get('EMPTY_CODEX') else 'Codex answer'}}))
 """
@@ -81,6 +82,21 @@ class ConsultationTest(unittest.TestCase):
         report, _ = self.consult("codex")
         self.assertEqual([r["client"] for r in report["replies"]], ["kimi"])
 
+    def test_owner_failure_rejects_even_a_well_formed_response(self):
+        owner = self.bin / "workmem-owner"
+        owner.write_text(owner.read_text() + "raise SystemExit(1)\n")
+        report, process = self.consult("codex", check=False)
+        self.assertEqual(process.returncode, 1)
+        self.assertIn("error", report)
+        self.assertFalse((self.home / "rpc.log").exists())
+
+    def test_requires_source_before_starting_any_consultation(self):
+        process = subprocess.run([sys.executable, str(CLIENT)], input="literal $HOME",
+                                 text=True, capture_output=True, env=self.env, timeout=12)
+        self.assertEqual(process.returncode, 2)
+        self.assertIn("--from", process.stderr)
+        self.assertFalse((self.home / "rpc.log").exists())
+
     def test_unavailable_or_unsafe_targets_do_not_trigger_calls(self):
         for quote in ("Заметка о консультации", RULE.replace("Kimi Code", "Claude")):
             self.policy(quote)
@@ -102,6 +118,7 @@ class ConsultationTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         replies = {r["client"]: r for r in report["replies"]}
         self.assertIn("квоты", replies["antigravity"]["error"])
+        self.assertIn("квоты", process.stdout)
         self.assertEqual(replies["kimi"]["answer"], "one two")
 
     def test_provider_exit_reports_authentication_failure(self):
