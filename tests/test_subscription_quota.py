@@ -83,6 +83,16 @@ Tools: 50% used
                 run.return_value.stdout = json.dumps({"status": status, "command": {"data": {"groups": [group]}}})
                 self.assertEqual(quota.probe(quota.antigravity_usage)["status"], "unknown")
 
+    def test_direct_clients_skip_claude_probe(self):
+        with patch.object(quota, "claude_usage") as claude, patch.object(
+                quota, "kimi_usage", return_value=[]) as kimi, patch.object(
+                quota, "antigravity_usage", return_value=[]) as antigravity:
+            result = quota.read_quotas(None, Path("checkout"), include_claude=False)
+        self.assertEqual(set(result), {"kimi", "antigravity"})
+        claude.assert_not_called()
+        kimi.assert_called_once_with(Path("checkout"))
+        antigravity.assert_called_once_with()
+
     def test_failed_probe_preserves_other_provider_and_hides_raw_error(self):
         with patch.object(quota, "claude_usage", side_effect=subprocess.TimeoutExpired(
                 ["command", "private-arg"], 1)), patch.object(

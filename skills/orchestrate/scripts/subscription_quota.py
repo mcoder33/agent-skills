@@ -161,20 +161,24 @@ def probe(read, *args):
             "windows": windows}
 
 
-def read_quotas(profile, directory):
+def read_quotas(profile, directory, *, include_claude=True):
     with ThreadPoolExecutor(max_workers=3) as executor:
-        claude = executor.submit(probe, claude_usage, profile)
         kimi = executor.submit(probe, kimi_usage, directory)
         antigravity = executor.submit(probe, antigravity_usage)
-        return {"claude": claude.result(), "kimi": kimi.result(), "antigravity": antigravity.result()}
+        futures = {"kimi": kimi, "antigravity": antigravity}
+        if include_claude:
+            futures["claude"] = executor.submit(probe, claude_usage, profile)
+        return {name: future.result() for name, future in futures.items()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--claude-profile", type=Path, default=default_profile())
     parser.add_argument("--kimi-cwd", type=Path, help="Working copy Kimi will use")
+    parser.add_argument("--skip-claude", action="store_true", help="Check only Kimi Code and Antigravity")
     args = parser.parse_args()
-    print(json.dumps(read_quotas(args.claude_profile, args.kimi_cwd), ensure_ascii=False, indent=2))
+    result = read_quotas(args.claude_profile, args.kimi_cwd, include_claude=not args.skip_claude)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
