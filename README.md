@@ -75,6 +75,7 @@ $kimi Продолжи тот же разбор и предложи индекс
 | Задать вопрос напрямую Claude | [claude](skills/claude/SKILL.md) | `$claude <вопрос>` возвращает ответ Claude в этот чат: из Codex — через StealthBox, из Claude Code — от подагента |
 | Задать вопрос локальному Kimi Code | [kimi](skills/kimi/SKILL.md) | `$kimi <вопрос>` возвращает ответ текущего провайдера и сохраняет диалог для уточнений |
 | Спросить Google через Antigravity CLI | [antigravity](skills/antigravity/SKILL.md) | «Спроси гугл» или `$antigravity <вопрос>` возвращает ответ в текущий чат |
+| Посоветоваться с другими клиентами | [workmem-consult](skills/workmem-consult/SKILL.md) | «Посоветуйся с ребятами» вызывает остальных участников правила WorkMem из Codex, Antigravity или Kimi Code |
 | Ограничить сложность реализации | [effort](skills/effort/SKILL.md) | Простое законченное решение на уровне low, medium или high |
 | Выбрать глубину проверки | [checks](skills/checks/SKILL.md) | Проверка результата на уровне low или high |
 | Разработать или проверить Go-код | [go-development](skills/go-development/SKILL.md) | Законченные операции, читаемые пути по коду, владение данными и проверка поведения |
