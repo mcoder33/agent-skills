@@ -11,14 +11,18 @@ from unittest.mock import patch
 from test_kimi_direct import FAKE_KIMI
 
 
-CLIENT = Path(__file__).resolve().parents[1] / "skills/workmem-consult/scripts/consult.py"
+CLIENT = Path(__file__).absolute().parents[1] / "skills/workmem-consult/scripts/consult.py"
 RULE = "Когда я прошу посоветуйся с ребятами, имею в виду Codex, Google через Antigravity и Kimi Code, исключая текущий клиент."
 FAKE_CODEX = """#!/usr/bin/env python3
-import json, sys
+import json, os, sys
 assert '--sandbox' in sys.argv and 'read-only' in sys.argv
 assert 'literal $HOME' in sys.stdin.read()
+if os.environ.get('FAIL_CODEX'):
+    sys.exit('authentication failed')
 print(json.dumps({'type': 'thread.started', 'thread_id': 'codex-session'}))
-print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'Codex answer'}}))
+print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'Codex progress'}}))
+print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message',
+                                                   'text': '' if os.environ.get('EMPTY_CODEX') else 'Codex answer'}}))
 """
 FAKE_GOOGLE = """#!/usr/bin/env python3
 import json, os, sys
@@ -99,6 +103,28 @@ class ConsultationTest(unittest.TestCase):
         replies = {r["client"]: r for r in report["replies"]}
         self.assertIn("квоты", replies["antigravity"]["error"])
         self.assertEqual(replies["kimi"]["answer"], "one two")
+
+    def test_provider_exit_reports_authentication_failure(self):
+        self.env["FAIL_CODEX"] = "1"
+        report, process = self.consult("kimi", "--to", "codex", check=False)
+        self.assertEqual(process.returncode, 1)
+        self.assertIn("ошибке входа", report["replies"][0]["error"])
+
+    def test_empty_provider_answer_is_a_failure(self):
+        self.env["EMPTY_CODEX"] = "1"
+        report, process = self.consult("kimi", "--to", "codex", check=False)
+        self.assertEqual(process.returncode, 1)
+        self.assertIn("текст ответа", report["replies"][0]["error"])
+
+    def test_empty_question_or_owner_roster_has_no_calls(self):
+        for prompt, quote in (("", RULE),
+                              ("literal $HOME", "Когда я прошу посоветуйся с ребятами, имею в виду Codex, исключая текущий клиент.")):
+            with self.subTest(quote=quote):
+                self.policy(quote)
+                report, process = self.consult("codex", prompt=prompt, check=False)
+                self.assertEqual(process.returncode, 1)
+                self.assertIn("error", report)
+                self.assertFalse((self.home / "rpc.log").exists())
 
     def test_nested_consultation_is_rejected(self):
         self.env["WORKMEM_CONSULTATION_CHILD"] = "1"
