@@ -49,7 +49,7 @@ fi
 | `kimi` | Установите каталог `skills/kimi`. В том же окружении должны быть доступны Python 3 и команда `kimi acp` с рабочим профилем Kimi Code. [Пример вызова](../skills/kimi/SKILL.md). |
 | `go-development`, `ub-mode` | Оба каталога: go-development вызывает ub-mode. Для метрик ub-mode — [утилиты crapper, dryer и mutator](#утилиты-ub-mode) |
 | `grafana-dashboards` | JSON или доступ к Grafana и данным; UI/renderer для визуальной проверки |
-| `dialogue-explore` и `dialogue-validate` | Установите оба каталога: validate ссылается на контракт внутри explore |
+| `dialogue-explore` и `dialogue-validate` | Установите или обновите оба каталога вместе. В `dialogue-explore` находится общий контракт карты с базовыми проверками NASA. Для подробной инженерной карты установите рядом `nasa` |
 | `nasa` | Собственные справочники входят в каталог; для сохранения карты укажите разрешённое хранилище |
 | `model-router` | Поддержка подагентов, доступные модели, разрешение на делегацию и профили ниже |
 | `delegation-stats` | Локальные журналы Codex или Claude Code, Python и отдельная [настройка статистики](telemetry.md) |
